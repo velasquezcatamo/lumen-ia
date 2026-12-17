@@ -3,6 +3,7 @@ package com.lumenia.app.ui.components
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -119,19 +120,17 @@ fun CodeBlock(
                     .clip(RoundedCornerShape(4.dp))
                     .background(if (isDark) Color(0xFF1E293B) else Color(0xFFCBD5E1))
                     .padding(horizontal = 8.dp, vertical = 2.dp)
+                    .clickable {
+                        clipboardManager.setText(AnnotatedString(code))
+                        Toast.makeText(context, "Código copiado", Toast.LENGTH_SHORT).show()
+                    }
             ) {
-                androidx.compose.foundation.clickable.run {
-                    Text(
-                        text = "Copiar",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.androidxClickable {
-                            clipboardManager.setText(AnnotatedString(code))
-                            Toast.makeText(context, "Código copiado", Toast.LENGTH_SHORT).show()
-                        }
-                    )
-                }
+                Text(
+                    text = "Copiar",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
         }
 
@@ -152,10 +151,6 @@ fun CodeBlock(
         }
     }
 }
-
-// Inline helper to avoid complex imports
-private fun Modifier.androidxClickable(onClick: () -> Unit): Modifier =
-    this.then(androidx.compose.foundation.clickable(onClick = onClick))
 
 private fun parseMarkdown(raw: String): List<MarkdownBlock> {
     val blocks = mutableListOf<MarkdownBlock>()
