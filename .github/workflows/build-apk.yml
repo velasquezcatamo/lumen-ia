@@ -5,7 +5,14 @@ on:
     branches: [ "main", "master" ]
   pull_request:
     branches: [ "main", "master" ]
+  release:
+    types: [published]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Etiqueta de una Release existente a la que adjuntar el APK'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -54,3 +61,19 @@ jobs:
           name: LumenIA-Android-APK
           path: build-output/LumenIA-v1.0.0-debug.apk
           retention-days: 14
+
+      - name: 🚀 Publicar APK en Release publicada
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.release.tag_name }}
+          files: build-output/LumenIA-v1.0.0-debug.apk
+          overwrite_files: true
+
+      - name: 🚀 Publicar APK en Release seleccionada
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          files: build-output/LumenIA-v1.0.0-debug.apk
+          overwrite_files: true
